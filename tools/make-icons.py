@@ -70,13 +70,11 @@ def gear():
 icons["gear"] = gear()
 
 # Batteries are drawn natively (contents/ui/BatteryGlyph.qml), not as square icons.
-icons["plug"] = svg('<path d="M2 10h3.5"/><rect x="5.5" y="6" width="7" height="8" rx="1.8"/><path d="M12.5 8.2h4M12.5 11.8h4"/>')
 icons["lock"] = svg('<rect x="4.5" y="8.5" width="11" height="8" rx="1.5"/><path d="M7 8.5V6.5a3 3 0 0 1 6 0v2"/>')
 icons["check"] = svg('<path d="M4.5 10.5l3.6 3.6L15.6 6"/>')
 icons["plus"] = svg('<path d="M10 4v12M4 10h12"/>')
 icons["unpin"] = svg('<path d="M7.8 3.5h4.4l-.6 4 2.6 3H5.8l2.6-3z"/><path d="M10 10.5v6"/><path d="M3.5 3.5l13 13"/>')
 icons["eye"] = svg('<path d="M2 10s3-5.5 8-5.5S18 10 18 10s-3 5.5-8 5.5S2 10 2 10z"/><circle cx="10" cy="10" r="2.5"/>')
-icons["spinner"] = svg(arc(10, 10, 7, 90, 360))
 icons["previous"] = svg('<path d="M5 4.5v11"/><path d="M15.5 4.8L8 10l7.5 5.2z" fill="#000"/>')
 icons["next"] = svg('<path d="M15 4.5v11"/><path d="M4.5 4.8L12 10l-7.5 5.2z" fill="#000"/>')
 icons["play"] = svg('<path d="M6.5 4l9 6-9 6z" fill="#000"/>')

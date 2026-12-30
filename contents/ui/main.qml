@@ -34,6 +34,8 @@ PlasmoidItem {
     Binding { target: WinTheme; property: "mode"; value: Plasmoid.configuration.themeMode }
     Binding { target: WinTheme; property: "useSystemAccent"; value: Plasmoid.configuration.useSystemAccent }
 
+    Binding { target: WinTheme; property: "animations"; value: Kirigami.Units.longDuration > 1 }
+
     Backend {
         id: sys
         active: flyout.visible

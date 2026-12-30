@@ -144,6 +144,19 @@ Item {
     }
     readonly property int currentSignal: nmSignal >= 0 ? nmSignal : wifiSignal
 
+    // Bars filling up one by one while a Wi-Fi connection is being made.
+    readonly property bool wifiConnecting: wifiBusySsid !== ""
+    property int connectingBars: 1
+    Timer {
+        interval: 350
+        repeat: true
+        running: backend.wifiConnecting && WinTheme.animations
+        onRunningChanged: backend.connectingBars = 1
+        onTriggered: backend.connectingBars = backend.connectingBars % 4 + 1
+    }
+    readonly property string wifiGlyph: wifiConnecting ? "wifi-" + connectingBars
+                                      : wifiEnabled && wifiSsid !== "" ? wifiGlyphFor(currentSignal) : "wifi-4"
+
     readonly property bool networkIconAvailable: has("nmcli")
     readonly property string networkGlyph: {
         if (airplaneMode) {
@@ -152,8 +165,8 @@ Item {
         if (wiredConnected) {
             return "ethernet"
         }
-        if (wifiAvailable && wifiEnabled && wifiSsid !== "") {
-            return wifiGlyphFor(currentSignal)
+        if (wifiAvailable && wifiEnabled && (wifiConnecting || wifiSsid !== "")) {
+            return wifiGlyph
         }
         if (wifiAvailable && !wifiEnabled) {
             return "wifi-off"
@@ -611,7 +624,9 @@ Item {
                 list.push(bySsid[ssid])
             }
             list.sort((a, b) => (b.inUse - a.inUse) || (b.signal - a.signal))
-            wifiNetworks = list
+            if (JSON.stringify(list) !== JSON.stringify(wifiNetworks)) {
+                wifiNetworks = list   // reassigning recreates every row, so only on real changes
+            }
         })
     }
 
@@ -696,7 +711,9 @@ Item {
                 d.battery = battery[d.mac] !== undefined ? battery[d.mac] : -1
             }
             paired.sort((a, b) => (b.connected - a.connected) || a.name.localeCompare(b.name))
-            btDevices = paired
+            if (JSON.stringify(paired) !== JSON.stringify(btDevices)) {
+                btDevices = paired
+            }
             btRefreshing = false
         })
     }
@@ -878,6 +895,9 @@ Item {
         }
     }
     function setVolume(fraction) {
+        if (muted && fraction > 0) {
+            toggleMute()   // moving the slider unmutes, as on Windows
+        }
         if (volumeUsesPlugin) {
             volumeLoader.item.setVolume(fraction)
             return
@@ -926,7 +946,9 @@ Item {
                 }
                 list.push({ name: m[3], isDefault: m[1] === "*", wpId: parseInt(m[2]) })
             }
-            wpctlSinks = list
+            if (JSON.stringify(list) !== JSON.stringify(wpctlSinks)) {
+                wpctlSinks = list
+            }
         })
     }
 

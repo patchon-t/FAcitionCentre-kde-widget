@@ -10,6 +10,7 @@ Item {
 
     property bool hasBattery: false
     property bool batteryPlug: false
+    property bool batterySaver: false
     property int batteryPercent: 0
     property string batteryText
     property bool editMode: false
@@ -19,6 +20,7 @@ Item {
     signal doneClicked()
     signal addClicked(Item anchor)
     signal settingsClicked()
+    signal batteryClicked()
 
     implicitHeight: WinTheme.footerHeight
 
@@ -41,6 +43,7 @@ Item {
                 bodyHeight: 10
                 percent: footer.batteryPercent
                 charging: footer.batteryPlug
+                saver: footer.batterySaver
             }
             WinText {
                 anchors.verticalCenter: parent.verticalCenter
@@ -52,6 +55,7 @@ Item {
             id: batteryArea
             anchors.fill: parent
             hoverEnabled: true
+            onClicked: footer.batteryClicked()
         }
         WinToolTip {
             text: "Battery: " + footer.batteryText
@@ -78,6 +82,7 @@ Item {
             width: 32
             height: 32
             glyph: "gear"
+            pressRotation: 60
             tooltip: "All settings"
             onClicked: footer.settingsClicked()
         }

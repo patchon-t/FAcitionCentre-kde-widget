@@ -33,13 +33,23 @@ WinCard {
         }
     }
 
+    readonly property string title: media ? media.title : ""
+    onTitleChanged: trackAnim.restart()
+
     Column {
+        id: track
+        transform: Translate { id: trackShift }
+        ParallelAnimation {   // new track: text glides in
+            id: trackAnim
+            NumberAnimation { target: track; property: "opacity"; from: 0; to: 1; duration: WinTheme.slow }
+            NumberAnimation { target: trackShift; property: "x"; from: 16; to: 0; duration: WinTheme.open; easing.type: Easing.BezierSpline; easing.bezierCurve: WinTheme.decelerate }
+        }
         anchors { left: parent.left; leftMargin: WinTheme.padding; right: art.left; rightMargin: 16 }
         y: 56
         spacing: 2
         WinText {
             width: parent.width
-            text: card.media ? card.media.title : ""
+            text: card.title
             font.weight: Font.DemiBold
         }
         WinText {
@@ -57,12 +67,35 @@ WinCard {
         height: 58
         radius: WinTheme.controlRadius
         color: WinTheme.control
-        visible: artImage.status === Image.Ready
+        visible: artImage.status === Image.Ready || oldArt.visible
+
+        // The previous cover stays underneath while the new one fades in.
+        readonly property string url: card.media ? card.media.artUrl : ""
+        property string lastUrl: ""
+        onUrlChanged: {
+            oldArt.source = lastUrl
+            lastUrl = url
+            artImage.shown = false
+            if (artImage.status === Image.Ready) artImage.shown = true
+        }
         Image {
-            id: artImage
+            id: oldArt
             anchors.fill: parent
             anchors.margins: 1
-            source: card.media ? card.media.artUrl : ""
+            visible: status === Image.Ready && artImage.opacity < 1 && art.url !== ""
+            fillMode: Image.PreserveAspectCrop
+            sourceSize.width: 116
+            sourceSize.height: 116
+        }
+        Image {
+            id: artImage
+            property bool shown: false
+            onStatusChanged: if (status === Image.Ready) shown = true
+            opacity: shown ? 1 : 0
+            Behavior on opacity { enabled: artImage.shown; NumberAnimation { duration: WinTheme.slow } }
+            anchors.fill: parent
+            anchors.margins: 1
+            source: art.url
             fillMode: Image.PreserveAspectCrop
             asynchronous: true
             sourceSize.width: 116
@@ -79,6 +112,7 @@ WinCard {
             height: 40
             glyph: "previous"
             tooltip: "Previous"
+            pressOffset: -3
             enabled: card.media ? card.media.canPrevious : false
             onClicked: card.media.previous()
         }
@@ -86,6 +120,7 @@ WinCard {
             width: 40
             height: 40
             glyph: card.media && card.media.playing ? "pause" : "play"
+            popOnChange: true
             tooltip: card.media && card.media.playing ? "Pause" : "Play"
             enabled: card.media ? card.media.canPlayPause : false
             onClicked: card.media.playPause()
@@ -95,6 +130,7 @@ WinCard {
             height: 40
             glyph: "next"
             tooltip: "Next"
+            pressOffset: 3
             enabled: card.media ? card.media.canNext : false
             onClicked: card.media.next()
         }

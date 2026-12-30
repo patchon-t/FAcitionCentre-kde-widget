@@ -1,6 +1,6 @@
 /*
- * Windows 11 indeterminate progress bar: an accent segment sweeping across
- * (shown under sub-page headers while scanning).
+ * Windows 11 indeterminate progress bar: a short and a long accent segment
+ * chasing each other (shown under sub-page headers while scanning).
  */
 import QtQuick
 
@@ -12,20 +12,28 @@ Item {
     implicitHeight: 3
     clip: true
     opacity: running ? 1 : 0
+    visible: opacity > 0
     Behavior on opacity { NumberAnimation { duration: WinTheme.normal } }
 
-    Rectangle {
-        id: segment
-        height: parent.height
+    component Segment: Rectangle {
+        height: bar.height
         radius: height / 2
         color: WinTheme.accent
-        width: bar.width * 0.4
         x: -width
     }
+    Segment { id: first; width: bar.width * 0.4 }
+    Segment { id: second; width: bar.width * 0.6 }
+
     SequentialAnimation {
-        running: bar.running && bar.visible
+        running: bar.visible
         loops: Animation.Infinite
-        NumberAnimation { target: segment; property: "x"; from: -segment.width; to: bar.width; duration: 1500; easing.type: Easing.BezierSpline; easing.bezierCurve: WinTheme.standard }
-        PauseAnimation { duration: 200 }
+        ScriptAction { script: { first.x = -first.width; second.x = -second.width } }
+        ParallelAnimation {
+            NumberAnimation { target: first; property: "x"; from: -first.width; to: bar.width; duration: 1200; easing.type: Easing.InOutSine }
+            SequentialAnimation {
+                PauseAnimation { duration: 750 }
+                NumberAnimation { target: second; property: "x"; from: -second.width; to: bar.width; duration: 1200; easing.type: Easing.InOutSine }
+            }
+        }
     }
 }

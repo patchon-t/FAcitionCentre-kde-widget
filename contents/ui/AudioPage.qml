@@ -11,6 +11,10 @@ Item {
     signal back()
     signal openSettings()
 
+    // Rows glide in when the list first fills, not on every rescan.
+    property bool firstFill: true
+    Timer { id: filled; interval: 600; onTriggered: page.firstFill = false }
+
     readonly property int preferredHeight: Math.max(304, Math.min(448, 56 + 16 + list.count * 54 + WinTheme.footerHeight))
 
     // Only needed for the wpctl fallback; the QML plugin pushes changes itself.
@@ -48,6 +52,22 @@ Item {
                 clip: true
                 spacing: 2
                 boundsBehavior: Flickable.StopAtBounds
+                onCountChanged: if (count > 0) filled.start()
+
+                populate: Transition {
+                    id: populate
+                    enabled: page.firstFill
+                    SequentialAnimation {
+                        PropertyAction { property: "opacity"; value: 0 }
+                        PauseAnimation { duration: WinTheme.animations ? Math.min(8, populate.ViewTransition.index) * 30 : 0 }
+                        ParallelAnimation {
+                            NumberAnimation { property: "opacity"; to: 1; duration: WinTheme.normal }
+                            NumberAnimation { property: "y"; from: populate.ViewTransition.destination.y + 16; duration: WinTheme.slow; easing.type: Easing.BezierSpline; easing.bezierCurve: WinTheme.decelerate }
+                        }
+                    }
+                }
+                WinWheelScroll { flickable: list }
+
                 model: page.backend.sinks
 
                 HoverHandler { id: listHover }

@@ -40,3 +40,4 @@ WinText 1.0 WinText.qml
 singleton WinTheme 1.0 WinTheme.qml
 WinToggleSwitch 1.0 WinToggleSwitch.qml
 WinToolTip 1.0 WinToolTip.qml
+WinWheelScroll 1.0 WinWheelScroll.qml

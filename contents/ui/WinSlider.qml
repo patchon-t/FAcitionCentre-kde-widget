@@ -28,6 +28,13 @@ Item {
         restoreMode: Binding.RestoreNone
     }
 
+    // What is drawn: glides on clicks, keys and the wheel, but sticks to the pointer while dragging.
+    property real shownValue: visualValue
+    Behavior on shownValue {
+        enabled: !area.dragging
+        NumberAnimation { duration: WinTheme.normal; easing.type: Easing.OutCubic }
+    }
+
     readonly property real thumbSize: 20
     readonly property real usable: width - thumbSize
 
@@ -59,7 +66,7 @@ Item {
     }
     Rectangle {    // filled part
         x: slider.thumbSize / 2
-        width: slider.usable * slider.visualValue
+        width: slider.usable * slider.shownValue
         height: 4
         radius: 2
         anchors.verticalCenter: parent.verticalCenter
@@ -70,7 +77,7 @@ Item {
         width: slider.thumbSize
         height: slider.thumbSize
         radius: width / 2
-        x: slider.usable * slider.visualValue
+        x: slider.usable * slider.shownValue
         anchors.verticalCenter: parent.verticalCenter
         color: WinTheme.sliderThumb
         border.width: 1
@@ -92,16 +99,34 @@ Item {
         anchors.fill: parent
         hoverEnabled: true
         preventStealing: true
+        property bool dragging: false
+        property real wheelRest: 0
         onPressed: (mouse) => { slider.forceActiveFocus(); slider.setFromX(mouse.x) }
-        onPositionChanged: (mouse) => { if (pressed) slider.setFromX(mouse.x) }
-        onWheel: (wheel) => slider.step(wheel.angleDelta.y > 0 ? 0.02 : -0.02)
+        onPositionChanged: (mouse) => { if (pressed) { dragging = true; slider.setFromX(mouse.x) } }
+        onReleased: dragging = false
+        onCanceled: dragging = false
+        // 2 % per notch; small touchpad deltas add up instead of each counting as a notch.
+        onWheel: (wheel) => {
+            wheelRest += wheel.angleDelta.y / 60
+            const percent = Math.trunc(wheelRest)
+            if (percent !== 0) {
+                wheelRest -= percent
+                slider.step(percent / 100)
+            }
+        }
     }
 
     readonly property bool thumbHovered: area.containsMouse && Math.abs(area.mouseX - (thumb.x + thumb.width / 2)) <= thumb.width / 2 + 2
 
     // Value bubble above the thumb while dragging or hovering it (as Windows shows).
     Rectangle {
-        visible: slider.pressed || slider.thumbHovered
+        readonly property bool shown: slider.pressed || slider.thumbHovered
+        visible: opacity > 0
+        opacity: shown ? 1 : 0
+        scale: shown ? 1 : 0.85
+        transformOrigin: Item.Bottom
+        Behavior on opacity { NumberAnimation { duration: WinTheme.fast } }
+        Behavior on scale { NumberAnimation { duration: WinTheme.normal; easing.type: Easing.OutBack } }
         width: bubble.implicitWidth + 16
         height: 30
         radius: WinTheme.controlRadius

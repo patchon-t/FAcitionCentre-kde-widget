@@ -25,10 +25,16 @@ Windows 11 (WinUI / Fluent) design:
   toggle switch, buttons, password box, list items with selection pill, tooltips
 - Windows motion: the flyout slides up its full height from behind the
   taskbar edge with no fade (half-way after ~33 ms, settled at ~330 ms) and
-  drops straight back down on close (~170 ms, accelerating); sub-pages
-  cross-fade while the card resizes; tile pages scroll vertically; scanning
-  shows the moving accent bar under the page header; slider shows its value
-  bubble
+  drops straight back down on close (~170 ms, accelerating); reopening while
+  it closes carries on from where it is; tile pages scroll vertically;
+  scanning shows two accent bars chasing each other under the page header
+- Extra motion on top of Windows': tiles, sliders and network lists glide in
+  one after another, sub-pages slide sideways, icons pop when they change,
+  Wi-Fi bars fill up while connecting. All of it (except busy indicators)
+  switches off when Plasma's animation speed is set to instant
+- Mouse: wheel or press-and-drag to change tile page, smooth wheel scrolling
+  and a draggable scroll bar in lists, wheel over the sliders; in edit mode,
+  hold a tile against the top or bottom edge to carry it to another page
 
 > **Status:** written against the Plasma 6 APIs and smoke-tested with stubbed
 > KDE modules and fake CLI tools. It has **not yet been run inside a real
@@ -66,8 +72,8 @@ in 5 % steps. The tooltip summarises the network, volume and battery.
 - Network icon: Wi-Fi bars (strength from plasma-nm, `org.kde.plasma.networkmanagement`,
   or `nmcli`), wired, airplane, Wi-Fi off, or globe when not connected.
 - Battery: Windows 11 style wide battery glyph with the fill showing the
-  charge (red at 10 % and below), a plug next to it while on AC, and the
-  percentage beside it (turn the percentage off in *Configure Quick
+  charge: green with a plug over its top edge while on AC, yellow with energy
+  saver, red at 10 % and below. The percentage is beside it (turn the percentage off in *Configure Quick
   Settings…*). Hidden on machines without a battery; volume icon is hidden
   when no audio backend is found.
 
@@ -138,6 +144,7 @@ Names are for Debian 13 "trixie" (Plasma 6.3); check with `apt search` on other 
 | Wi-Fi change notifications (optional) | `org.kde.plasma.networkmanagement` | `plasma-nm` |
 | Bluetooth | `bluetoothctl` (BlueZ ≥ 5.65) | `bluez` |
 | Bluetooth change notifications (optional) | `org.kde.bluezqt` | `qml6-module-org-kde-bluezqt` (pulled in by `bluedevil`) |
+| Progress ring | `QtQuick.Shapes` | `qml6-module-qtquick-shapes` (normally already installed with Plasma) |
 | Airplane mode | `rfkill` | `rfkill` |
 | Night light, Project, brightness | `qdbus6` | `qdbus-qt6` (older releases: `qt6-tools-dev-tools`) |
 | Night light | `kwriteconfig6`, `kreadconfig6` | `libkf6config-bin` |
