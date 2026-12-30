@@ -85,7 +85,7 @@ MouseArea {
             Layout.preferredWidth: compact.iconSize
             Layout.preferredHeight: compact.iconSize
             glyph: compact.backend.networkGlyph
-            animated: !compact.backend.wifiConnecting
+            popOnChange: !compact.backend.wifiConnecting
             color: Kirigami.Theme.textColor
         }
         FluentIcon {
@@ -93,7 +93,7 @@ MouseArea {
             Layout.preferredWidth: compact.iconSize
             Layout.preferredHeight: compact.iconSize
             glyph: compact.backend.volumeGlyph
-            animated: true
+            popOnChange: true
             color: Kirigami.Theme.textColor
         }
         // Windows 11: wide battery outline, then "37%" at the same height (horizontal panels).

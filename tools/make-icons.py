@@ -110,6 +110,6 @@ icons["display-second"] = svg('<rect x="2" y="6.5" width="4.5" height="4" rx="0.
 
 os.makedirs(OUT, exist_ok=True)
 for name, data in icons.items():
-    with open(os.path.join(OUT, name + ".svg"), "w") as f:
+    with open(os.path.join(OUT, f"qs-{name}.svg"), "w") as f:
         f.write(data)
 print(len(icons), "icons written")
