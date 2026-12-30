@@ -92,11 +92,13 @@ QtObject {
     readonly property int body: 14
 
     // ---- motion -------------------------------------------------------------
-    readonly property int fast: 83
-    readonly property int normal: 167
-    readonly property int slow: 250
+    property bool animations: true            // false when Plasma's animation speed is "instant"
+    readonly property int fast: animations ? 83 : 0
+    readonly property int normal: animations ? 167 : 0
+    readonly property int slow: animations ? 250 : 0
+    readonly property int open: animations ? 333 : 0
     // Fluent "decelerate" / "accelerate" / "standard" cubic-beziers, as Qt BezierSpline lists.
     readonly property var decelerate: [0.1, 0.9, 0.2, 1.0, 1, 1]
     readonly property var accelerate: [0.7, 0.0, 1.0, 0.5, 1, 1]
-    readonly property var standard: [0.8, 0.0, 0.2, 1.0, 1, 1]
+    readonly property var standard: [0.0, 0.0, 0.0, 1.0, 1, 1]
 }

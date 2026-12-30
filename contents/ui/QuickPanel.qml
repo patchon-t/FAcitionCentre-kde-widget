@@ -20,6 +20,15 @@ WinCard {
     property bool editMode: false
     readonly property bool onSubPage: stack.depth > 1
 
+    // Tiles and sliders glide in one after another when the flyout opens.
+    property real entrance: 1
+    NumberAnimation { id: entranceAnim; target: panel; property: "entrance"; from: 0; to: 1; duration: WinTheme.animations ? 520 : 0 }
+    function playEntrance() { entranceAnim.restart() }
+    function stage(i) {
+        const p = Math.max(0, Math.min(1, (entrance - i * 0.06) / 0.5))
+        return 1 - Math.pow(1 - p, 3)
+    }
+
     function goBack() {
         if (addMenu.open) {
             addMenu.open = false
@@ -46,6 +55,8 @@ WinCard {
             editMode = false
             addMenu.open = false
             stack.pop(null, QQC2.StackView.Immediate)
+            mainPage.x = 0                 // in case a page transition was cut short
+            mainPage.opacity = 1
             tilePage = 0
         }
     }
@@ -125,11 +136,12 @@ WinCard {
     // Tile pages (six tiles each)
     property int tilePage: 0
     readonly property int tilePages: Math.max(1, Math.ceil(tileModel.count / 6))
+    function turnPage(by) { tilePage = Math.max(0, Math.min(tilePages - 1, tilePage + by)) }
     onTilePagesChanged: if (tilePage >= tilePages) tilePage = tilePages - 1
 
     TileDef {
         id: wifiDef
-        glyph: "wifi-4"
+        glyph: backend.wifiGlyph
         label: backend.wifiSsid !== "" ? backend.wifiSsid : "Wi-Fi"
         tooltip: !backend.wifiEnabled ? "Wi-Fi is off"
                : backend.wifiSsid !== "" ? "Connected to " + backend.wifiSsid
@@ -258,11 +270,23 @@ WinCard {
         initialItem: mainPage
         background: null
 
-        // Windows 24H2: quick cross-fade while the card resizes.
-        pushEnter: Transition { NumberAnimation { property: "opacity"; from: 0; to: 1; duration: WinTheme.normal; easing.type: Easing.BezierSpline; easing.bezierCurve: WinTheme.decelerate } }
-        pushExit: Transition { NumberAnimation { property: "opacity"; from: 1; to: 0; duration: WinTheme.fast } }
-        popEnter: Transition { NumberAnimation { property: "opacity"; from: 0; to: 1; duration: WinTheme.normal; easing.type: Easing.BezierSpline; easing.bezierCurve: WinTheme.decelerate } }
-        popExit: Transition { NumberAnimation { property: "opacity"; from: 1; to: 0; duration: WinTheme.fast } }
+        // Pages slide and fade sideways while the card resizes: forward from the right, back from the left.
+        pushEnter: Transition {
+            NumberAnimation { property: "opacity"; from: 0; to: 1; duration: WinTheme.normal }
+            NumberAnimation { property: "x"; from: 48; to: 0; duration: WinTheme.slow; easing.type: Easing.BezierSpline; easing.bezierCurve: WinTheme.decelerate }
+        }
+        pushExit: Transition {
+            NumberAnimation { property: "opacity"; from: 1; to: 0; duration: WinTheme.fast }
+            NumberAnimation { property: "x"; from: 0; to: -48; duration: WinTheme.slow; easing.type: Easing.BezierSpline; easing.bezierCurve: WinTheme.decelerate }
+        }
+        popEnter: Transition {
+            NumberAnimation { property: "opacity"; from: 0; to: 1; duration: WinTheme.normal }
+            NumberAnimation { property: "x"; from: -48; to: 0; duration: WinTheme.slow; easing.type: Easing.BezierSpline; easing.bezierCurve: WinTheme.decelerate }
+        }
+        popExit: Transition {
+            NumberAnimation { property: "opacity"; from: 1; to: 0; duration: WinTheme.fast }
+            NumberAnimation { property: "x"; from: 0; to: 48; duration: WinTheme.slow; easing.type: Easing.BezierSpline; easing.bezierCurve: WinTheme.decelerate }
+        }
     }
 
     Component {
@@ -312,112 +336,185 @@ WinCard {
         // Geometry measured from the Windows 11 24H2 flyout: tiles from y 24, divider at the
         // bottom of the tile pages, slider centres 39 and 91 px below it, footer 14 px lower.
         readonly property int preferredHeight: dividerY + 1 + 18 + sliders.height + 14 + WinTheme.footerHeight
-        readonly property int dividerY: grid.y + grid.height - 3
+        readonly property int dividerY: WinTheme.padding + grid.height - 3
 
-        GridView {
-            id: grid
-            x: WinTheme.padding
-            y: WinTheme.padding
-            width: 3 * cellWidth
-            // Two rows per page; more tiles go on further pages (page dots on the right).
-            height: Math.min(2, Math.ceil(count / 3)) * cellHeight
+        Item {
+            id: tileView
+            // Clips the tile pages; in edit mode it leaves room above for the unpin badges.
+            readonly property int overhang: panel.editMode ? 12 : 0
+            y: WinTheme.padding - overhang
+            width: parent.width
+            height: grid.height + overhang
             clip: true
-            contentY: panel.tilePage * height
-            Behavior on contentY { NumberAnimation { duration: WinTheme.slow; easing.type: Easing.BezierSpline; easing.bezierCurve: WinTheme.decelerate } }
-            cellWidth: WinTheme.tileWidth + WinTheme.tileGap
-            cellHeight: WinTheme.tileRowHeight
-            interactive: false
-            model: tileModel
 
-            Behavior on height { NumberAnimation { duration: WinTheme.normal; easing.type: Easing.BezierSpline; easing.bezierCurve: WinTheme.decelerate } }
-            displaced: Transition { NumberAnimation { properties: "x,y"; duration: WinTheme.normal; easing.type: Easing.BezierSpline; easing.bezierCurve: WinTheme.decelerate } }
-            move: Transition { NumberAnimation { properties: "x,y"; duration: WinTheme.normal; easing.type: Easing.BezierSpline; easing.bezierCurve: WinTheme.decelerate } }
-            add: Transition { NumberAnimation { property: "scale"; from: 0.8; to: 1; duration: WinTheme.normal; easing.type: Easing.BezierSpline; easing.bezierCurve: WinTheme.decelerate } NumberAnimation { property: "opacity"; from: 0; to: 1; duration: WinTheme.normal } }
-            remove: Transition { NumberAnimation { property: "scale"; to: 0.8; duration: WinTheme.fast } NumberAnimation { property: "opacity"; to: 0; duration: WinTheme.fast } }
-
+            // Mouse wheel: one page per notch. Touchpads send many small steps, so add them up.
             WheelHandler {
+                property real rest: 0
+                acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
                 onWheel: (event) => {
-                    if (event.angleDelta.y < 0) panel.tilePage = Math.min(panel.tilePages - 1, panel.tilePage + 1)
-                    else if (event.angleDelta.y > 0) panel.tilePage = Math.max(0, panel.tilePage - 1)
+                    if (pageCooldown.running) {
+                        return
+                    }
+                    rest += event.angleDelta.y
+                    if (Math.abs(rest) >= 120) {
+                        panel.turnPage(rest > 0 ? -1 : 1)
+                        rest = 0
+                        pageCooldown.start()
+                    }
+                }
+            }
+            Timer { id: pageCooldown; interval: 200 }
+
+            // Press and drag up / down: the page follows the mouse, then snaps.
+            DragHandler {
+                id: swipe
+                target: null
+                xAxis.enabled: false
+                enabled: !panel.editMode && panel.tilePages > 1
+                // Cleared before `offset`, so letting go animates to the page instead of jumping.
+                property bool following: false
+                readonly property real offset: {
+                    if (!following) return 0
+                    const y = activeTranslation.y
+                    const blocked = y > 0 ? panel.tilePage === 0 : panel.tilePage === panel.tilePages - 1
+                    return Math.max(-grid.height, Math.min(grid.height, blocked ? y * 0.25 : y))
+                }
+                property real last: 0
+                onOffsetChanged: if (following) last = offset
+                onActiveChanged: {
+                    if (active) {
+                        last = 0
+                        following = true
+                    } else {
+                        following = false
+                        if (Math.abs(last) > 40) {
+                            panel.turnPage(last > 0 ? -1 : 1)
+                        }
+                    }
                 }
             }
 
-            delegate: DropArea {
-                id: cell
-                required property string tileId
-                required property int index
-                readonly property TileDef def: panel.defs[tileId]
-                readonly property bool usable: def.available && def.enabled
+            GridView {
+                id: grid
+                x: WinTheme.padding
+                y: tileView.overhang
+                width: 3 * cellWidth
+                // Two rows per page; more tiles go on further pages (page dots on the right).
+                height: Math.min(2, Math.ceil(count / 3)) * cellHeight
+                cacheBuffer: 2000   // keep every page's tiles alive while paging and dragging
+                contentY: panel.tilePage * height - swipe.offset
+                Behavior on contentY { enabled: !swipe.following; NumberAnimation { duration: WinTheme.slow; easing.type: Easing.BezierSpline; easing.bezierCurve: WinTheme.decelerate } }
+                cellWidth: WinTheme.tileWidth + WinTheme.tileGap
+                cellHeight: WinTheme.tileRowHeight
+                interactive: false
+                model: tileModel
 
-                width: grid.cellWidth
-                height: grid.cellHeight
-                keys: ["qs-tile"]
-                onEntered: (drag) => {
-                    const from = drag.source.cellIndex
-                    if (from !== undefined && from !== index) {
-                        tileModel.move(from, index, 1)
-                    }
-                }
+                Behavior on height { NumberAnimation { duration: WinTheme.normal; easing.type: Easing.BezierSpline; easing.bezierCurve: WinTheme.decelerate } }
+                displaced: Transition { NumberAnimation { properties: "x,y"; duration: WinTheme.normal; easing.type: Easing.BezierSpline; easing.bezierCurve: WinTheme.decelerate } }
+                move: Transition { NumberAnimation { properties: "x,y"; duration: WinTheme.normal; easing.type: Easing.BezierSpline; easing.bezierCurve: WinTheme.decelerate } }
+                add: Transition { NumberAnimation { property: "scale"; from: 0.8; to: 1; duration: WinTheme.normal; easing.type: Easing.BezierSpline; easing.bezierCurve: WinTheme.decelerate } NumberAnimation { property: "opacity"; from: 0; to: 1; duration: WinTheme.normal } }
+                remove: Transition { NumberAnimation { property: "scale"; to: 0.8; duration: WinTheme.fast } NumberAnimation { property: "opacity"; to: 0; duration: WinTheme.fast } }
 
-                Item {
-                    id: dragItem
-                    property int cellIndex: cell.index
-                    width: WinTheme.tileWidth
-                    height: WinTheme.tileRowHeight
-                    anchors { left: cell.left; top: cell.top }
+                delegate: DropArea {
+                    id: cell
+                    required property string tileId
+                    required property int index
+                    readonly property TileDef def: panel.defs[tileId]
+                    readonly property bool usable: def.available && def.enabled
 
-                    Drag.active: dragArea.drag.active
-                    Drag.source: dragItem
-                    Drag.keys: ["qs-tile"]
-                    Drag.hotSpot.x: width / 2
-                    Drag.hotSpot.y: WinTheme.tileHeight / 2
-
-                    states: State {
-                        when: dragArea.drag.active
-                        ParentChange { target: dragItem; parent: grid }
-                        AnchorChanges { target: dragItem; anchors.left: undefined; anchors.top: undefined }
-                        PropertyChanges { target: dragItem; z: 10; scale: 1.06; opacity: 0.92 }
-                    }
-
-                    MouseArea {
-                        id: dragArea
-                        anchors.fill: parent
-                        enabled: panel.editMode
-                        cursorShape: drag.active ? Qt.ClosedHandCursor : Qt.OpenHandCursor
-                        drag.target: dragItem
-                        onPressed: panel.dragging = true
-                        onReleased: {
-                            dragItem.Drag.drop()
-                            panel.dragging = false
-                            panel.commit(panel.hiddenList)
+                    width: grid.cellWidth
+                    height: grid.cellHeight
+                    keys: ["qs-tile"]
+                    onEntered: (drag) => {
+                        const from = drag.source.cellIndex
+                        if (from !== undefined && from !== index) {
+                            tileModel.move(from, index, 1)
                         }
-                        onCanceled: panel.dragging = false
                     }
 
-                    ToggleTile {
-                        anchors.fill: parent
-                        glyph: cell.def.glyph
-                        label: cell.def.label
-                        tooltip: cell.def.tooltip
-                        moreTooltip: cell.def.moreTooltip
-                        checked: cell.def.checked
-                        hasMore: cell.def.hasMore
-                        navigate: cell.def.navigate
-                        editMode: panel.editMode
-                        enabled: cell.usable || panel.editMode
-                        onToggled: cell.def.toggled()
-                        onMoreClicked: cell.def.moreClicked()
-                        onUnpinClicked: panel.unpin(cell.tileId)
-                    }
+                    Item {
+                        id: dragItem
+                        property int cellIndex: cell.index
+                        width: WinTheme.tileWidth
+                        height: WinTheme.tileRowHeight
+                        anchors { left: cell.left; top: cell.top }
 
-                    // A disabled tile gets no hover; explain why it is disabled.
-                    HoverHandler {
-                        id: cellHover
-                        enabled: !cell.usable && !panel.editMode
-                    }
-                    WinToolTip {
-                        text: !cell.def.available ? cell.def.unavailableReason : cell.def.disabledReason
-                        shown: cellHover.hovered
+                        Drag.active: dragArea.drag.active
+                        Drag.source: dragItem
+                        Drag.keys: ["qs-tile"]
+                        Drag.hotSpot.x: width / 2
+                        Drag.hotSpot.y: WinTheme.tileHeight / 2
+
+                        // Held against the top / bottom edge, a tile is carried to the next page.
+                        readonly property int edge: !dragArea.drag.active ? 0 : y < -24 ? -1 : y > grid.height - 60 ? 1 : 0
+                        Timer {
+                            interval: 600
+                            repeat: true
+                            running: dragItem.edge !== 0
+                            onTriggered: panel.turnPage(dragItem.edge)
+                        }
+
+                        states: State {
+                            when: dragArea.drag.active
+                            ParentChange { target: dragItem; parent: grid }
+                            AnchorChanges { target: dragItem; anchors.left: undefined; anchors.top: undefined }
+                            PropertyChanges { target: dragItem; z: 10; scale: 1.06; opacity: 0.92 }
+                        }
+
+                        MouseArea {
+                            id: dragArea
+                            anchors.fill: parent
+                            enabled: panel.editMode
+                            cursorShape: drag.active ? Qt.ClosedHandCursor : Qt.OpenHandCursor
+                            drag.target: dragItem
+                            onPressed: panel.dragging = true
+                            onReleased: {
+                                // The page may have turned under a still mouse: settle on the cell below the tile.
+                                if (drag.active) {
+                                    const col = Math.max(0, Math.min(2, Math.round(dragItem.x / grid.cellWidth)))
+                                    const row = Math.max(0, Math.min(1, Math.round(dragItem.y / grid.cellHeight)))
+                                    const to = Math.min(tileModel.count - 1, panel.tilePage * 6 + row * 3 + col)
+                                    if (to !== cell.index) {
+                                        tileModel.move(cell.index, to, 1)
+                                    }
+                                }
+                                dragItem.Drag.drop()
+                                panel.dragging = false
+                                panel.commit(panel.hiddenList)
+                            }
+                            onCanceled: panel.dragging = false
+                        }
+
+                        ToggleTile {
+                            width: parent.width
+                            height: parent.height
+                            readonly property real shown: panel.stage(cell.index % 6)
+                            opacity: shown
+                            transform: Translate { y: (1 - panel.stage(cell.index % 6)) * 20 }
+                            showBadge: panel.editMode && Math.floor(cell.index / 6) === panel.tilePage
+                            glyph: cell.def.glyph
+                            label: cell.def.label
+                            tooltip: cell.def.tooltip
+                            moreTooltip: cell.def.moreTooltip
+                            checked: cell.def.checked
+                            hasMore: cell.def.hasMore
+                            navigate: cell.def.navigate
+                            editMode: panel.editMode
+                            enabled: cell.usable || panel.editMode
+                            onToggled: cell.def.toggled()
+                            onMoreClicked: cell.def.moreClicked()
+                            onUnpinClicked: panel.unpin(cell.tileId)
+                        }
+
+                        // A disabled tile gets no hover; explain why it is disabled.
+                        HoverHandler {
+                            id: cellHover
+                            enabled: !cell.usable && !panel.editMode
+                        }
+                        WinToolTip {
+                            text: !cell.def.available ? cell.def.unavailableReason : cell.def.disabledReason
+                            shown: cellHover.hovered
+                        }
                     }
                 }
             }
@@ -425,7 +522,7 @@ WinCard {
 
         Pager {
             x: WinTheme.flyoutWidth - 19
-            anchors.verticalCenter: grid.verticalCenter
+            y: WinTheme.padding + (grid.height - height) / 2
             pages: panel.tilePages
             current: panel.tilePage
             onPageRequested: (p) => panel.tilePage = p
@@ -450,6 +547,8 @@ WinCard {
                 width: parent.width
                 visible: panel.backend.brightnessAvailable
                 glyph: "sun"
+                iconRotation: panel.backend.brightness * 90
+                opacity: panel.stage(6)
                 iconTooltip: "Brightness"
                 sliderName: "Brightness"
                 value: panel.backend.brightness
@@ -459,6 +558,7 @@ WinCard {
                 width: parent.width
                 visible: panel.backend.volumeAvailable
                 glyph: panel.backend.volumeGlyph
+                opacity: panel.stage(7)
                 iconClickable: true
                 iconTooltip: panel.backend.muted ? "Unmute" : "Mute"
                 sliderName: "Volume"
@@ -477,6 +577,7 @@ WinCard {
             anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
             hasBattery: panel.backend.hasBattery
             batteryPlug: panel.backend.batteryShowsPlug
+            batterySaver: panel.backend.energySaver
             batteryPercent: panel.backend.batteryPercent
             batteryText: panel.backend.batteryStatusText
             editMode: panel.editMode
@@ -484,6 +585,7 @@ WinCard {
             onEditClicked: panel.editMode = true
             onDoneClicked: { addMenu.open = false; panel.editMode = false }
             onAddClicked: (anchor) => addMenu.open = !addMenu.open
+            onBatteryClicked: { panel.closeRequested(); panel.backend.openKcm("kcm_powerdevilprofilesconfig") }
             onSettingsClicked: {
                 panel.closeRequested()
                 panel.backend.openSystemSettings()

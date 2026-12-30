@@ -72,6 +72,8 @@ MouseArea {
     GridLayout {
         id: grid
         anchors.centerIn: parent
+        scale: compact.pressed ? 0.92 : 1
+        Behavior on scale { NumberAnimation { duration: WinTheme.normal; easing.type: Easing.OutCubic } }
         flow: compact.vertical ? GridLayout.TopToBottom : GridLayout.LeftToRight
         rows: compact.vertical ? -1 : 1
         columns: compact.vertical ? 1 : -1
@@ -83,6 +85,7 @@ MouseArea {
             Layout.preferredWidth: compact.iconSize
             Layout.preferredHeight: compact.iconSize
             glyph: compact.backend.networkGlyph
+            animated: !compact.backend.wifiConnecting
             color: Kirigami.Theme.textColor
         }
         FluentIcon {
@@ -90,6 +93,7 @@ MouseArea {
             Layout.preferredWidth: compact.iconSize
             Layout.preferredHeight: compact.iconSize
             glyph: compact.backend.volumeGlyph
+            animated: true
             color: Kirigami.Theme.textColor
         }
         // Windows 11: wide battery outline, then "37%" at the same height (horizontal panels).
@@ -102,6 +106,7 @@ MouseArea {
                 bodyHeight: Math.round(compact.iconSize * 0.62)
                 percent: compact.backend.batteryPercent
                 charging: compact.backend.batteryShowsPlug
+                saver: compact.backend.energySaver
                 color: Kirigami.Theme.textColor
             }
             Text {

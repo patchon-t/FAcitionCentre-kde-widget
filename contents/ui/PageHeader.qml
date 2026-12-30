@@ -24,6 +24,7 @@ Item {
             Layout.preferredWidth: 32
             Layout.preferredHeight: 32
             glyph: "arrow-left"
+            pressOffset: -3
             tooltip: "Back"
             onClicked: header.back()
         }

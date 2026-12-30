@@ -37,7 +37,12 @@ Item {
     Keys.onEscapePressed: if (!panel.goBack()) close()
 
     function open() {
-        closeAnim.stop()
+        if (closeAnim.running) {
+            closeAnim.stop()               // reopened half-way: carry on from where the panel is
+        } else {
+            slide.y = hiddenOffset
+            panel.playEntrance()
+        }
         openAnim.restart()
         forceActiveFocus()
     }
@@ -76,7 +81,13 @@ Item {
             id: media
             width: WinTheme.flyoutWidth
             media: mpris.status === Loader.Ready ? mpris.item : null
-            visible: active
+            opacity: active ? 1 : 0
+            visible: opacity > 0
+            Behavior on opacity { NumberAnimation { duration: WinTheme.slow } }
+            transform: Translate {
+                y: media.active ? 0 : 32
+                Behavior on y { NumberAnimation { duration: WinTheme.open; easing.type: Easing.BezierSpline; easing.bezierCurve: WinTheme.decelerate } }
+            }
         }
         QuickPanel {
             id: panel
@@ -93,7 +104,7 @@ Item {
 
     ParallelAnimation {
         id: openAnim
-        NumberAnimation { target: slide; property: "y"; from: content.hiddenOffset; to: 0; duration: 333; easing.type: Easing.BezierSpline; easing.bezierCurve: WinTheme.decelerate }
+        NumberAnimation { target: slide; property: "y"; to: 0; duration: WinTheme.open; easing.type: Easing.BezierSpline; easing.bezierCurve: WinTheme.decelerate }
     }
     SequentialAnimation {
         id: closeAnim

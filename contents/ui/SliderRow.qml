@@ -12,6 +12,7 @@ Item {
     property bool iconClickable: false
     property string iconTooltip
     property string sliderName
+    property real iconRotation: 0
     property bool hasMore: false
     property string moreGlyph: "sound-output"
     property string moreTooltip
@@ -28,6 +29,8 @@ Item {
         width: 40
         height: 40
         glyph: row.glyph
+        popOnChange: true
+        iconRotation: row.iconRotation
         tooltip: row.iconTooltip
         interactive: row.iconClickable   // brightness icon is just an icon
         onClicked: row.iconClicked()
@@ -62,7 +65,16 @@ Item {
             anchors.centerIn: parent
             spacing: 2
             FluentIcon { anchors.verticalCenter: parent.verticalCenter; glyph: row.moreGlyph }
-            FluentIcon { anchors.verticalCenter: parent.verticalCenter; width: 10; height: 10; glyph: "chevron-right" }
+            FluentIcon {
+                anchors.verticalCenter: parent.verticalCenter
+                width: 10
+                height: 10
+                glyph: "chevron-right"
+                transform: Translate {
+                    x: moreArea.pressed ? 3 : moreArea.containsMouse ? 1.5 : 0
+                    Behavior on x { NumberAnimation { duration: WinTheme.normal; easing.type: Easing.OutCubic } }
+                }
+            }
         }
         MouseArea {
             id: moreArea

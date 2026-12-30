@@ -15,6 +15,10 @@ Item {
     signal back()
     signal openSettings()
 
+    // Rows glide in when the list first fills, not on every rescan.
+    property bool firstFill: true
+    Timer { id: filled; interval: 600; onTriggered: page.firstFill = false }
+
     readonly property int preferredHeight: 448
 
     property string selectedSsid: ""
@@ -99,6 +103,22 @@ Item {
                 clip: true
                 spacing: 2
                 boundsBehavior: Flickable.StopAtBounds
+                onCountChanged: if (count > 0) filled.start()
+
+                populate: Transition {
+                    id: populate
+                    enabled: page.firstFill
+                    SequentialAnimation {
+                        PropertyAction { property: "opacity"; value: 0 }
+                        PauseAnimation { duration: WinTheme.animations ? Math.min(8, populate.ViewTransition.index) * 30 : 0 }
+                        ParallelAnimation {
+                            NumberAnimation { property: "opacity"; to: 1; duration: WinTheme.normal }
+                            NumberAnimation { property: "y"; from: populate.ViewTransition.destination.y + 16; duration: WinTheme.slow; easing.type: Easing.BezierSpline; easing.bezierCurve: WinTheme.decelerate }
+                        }
+                    }
+                }
+                WinWheelScroll { flickable: list }
+
                 model: page.backend.wifiEnabled ? page.backend.wifiNetworks : []
 
                 HoverHandler { id: listHover }
@@ -207,6 +227,7 @@ Item {
                 width: 32
                 height: 32
                 glyph: "refresh"
+                spinning: page.backend.wifiScanning
                 tooltip: "Refresh"
                 enabled: page.backend.wifiEnabled && !page.backend.wifiScanning
                 onClicked: page.backend.scanWifi()

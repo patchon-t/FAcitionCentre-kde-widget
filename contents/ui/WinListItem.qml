@@ -25,6 +25,9 @@ Rectangle {
 
     signal clicked()
 
+    property bool ready: false            // lets the pill grow in when the item appears
+    Component.onCompleted: ready = true
+
     implicitHeight: head.height + (expanded ? extra.implicitHeight + 12 : 0)
     Behavior on implicitHeight { NumberAnimation { duration: WinTheme.normal; easing.type: Easing.BezierSpline; easing.bezierCurve: WinTheme.decelerate } }
     clip: true
@@ -43,10 +46,10 @@ Rectangle {
     Keys.onSpacePressed: item.clicked()
 
     Rectangle {   // selection / expanded pill
-        visible: item.selected || item.expanded
+        visible: height > 0
         x: 0
         width: 3
-        height: item.expanded ? Math.max(16, item.height - 24) : 16
+        height: !item.ready ? 0 : item.expanded ? Math.max(16, item.height - 24) : item.selected ? 16 : 0
         radius: 1.5
         y: item.expanded ? 12 : (head.height - height) / 2
         color: WinTheme.accent
@@ -137,6 +140,9 @@ Rectangle {
         id: extra
         anchors { top: head.bottom; left: parent.left; right: parent.right; leftMargin: 52; rightMargin: 16 }
         spacing: 8
-        visible: item.expanded
+        // Stay visible while the item is still collapsing.
+        visible: item.expanded || item.height > head.height + 1
+        opacity: item.expanded ? 1 : 0
+        Behavior on opacity { NumberAnimation { duration: WinTheme.normal } }
     }
 }

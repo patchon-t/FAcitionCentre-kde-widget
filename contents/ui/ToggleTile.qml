@@ -21,6 +21,9 @@ Item {
     signal moreClicked()
     signal unpinClicked()
 
+    property bool showBadge: editMode
+    onOnChanged: tileIcon.pop()
+
     implicitWidth: WinTheme.tileWidth
     implicitHeight: WinTheme.tileRowHeight
 
@@ -52,6 +55,8 @@ Item {
         width: WinTheme.tileWidth
         height: WinTheme.tileHeight
         radius: WinTheme.controlRadius
+        scale: mainArea.pressed || moreArea.pressed ? 0.97 : 1
+        Behavior on scale { NumberAnimation { duration: WinTheme.normal; easing.type: Easing.OutCubic } }
         // The whole tile's base colour; each half paints its own hover state on top.
         color: tile.enabled ? (tile.on ? WinTheme.accent : WinTheme.control) : WinTheme.controlDisabled
         border.width: tile.on ? 0 : 1
@@ -106,6 +111,7 @@ Item {
                 scale: mainArea.pressed ? 0.9 : 1
                 Behavior on scale { NumberAnimation { duration: WinTheme.fast } }
                 FluentIcon {
+                    id: tileIcon
                     anchors.verticalCenter: parent.verticalCenter
                     glyph: tile.glyph
                     color: mainArea.pressed && !tile.on ? WinTheme.textSecondary : tile.fg
@@ -118,6 +124,10 @@ Item {
                     height: 12
                     glyph: "chevron-right"
                     color: tile.fg
+                    transform: Translate {
+                        x: mainArea.pressed ? 3 : mainArea.containsMouse ? 1.5 : 0
+                        Behavior on x { NumberAnimation { duration: WinTheme.normal; easing.type: Easing.OutCubic } }
+                    }
                 }
             }
         }
@@ -161,6 +171,10 @@ Item {
                 height: 12
                 glyph: "chevron-right"
                 color: tile.fg
+                transform: Translate {
+                    x: moreArea.pressed ? 4 : moreArea.containsMouse ? 2 : 0
+                    Behavior on x { NumberAnimation { duration: WinTheme.normal; easing.type: Easing.OutCubic } }
+                }
             }
         }
     }
@@ -180,7 +194,7 @@ Item {
     // Edit mode: unpin badge
     Rectangle {
         id: badge
-        visible: tile.editMode
+        visible: scale > 0
         width: 24
         height: 24
         radius: 12
@@ -190,7 +204,7 @@ Item {
         color: badgeArea.pressed ? WinTheme.footer : badgeArea.containsMouse ? Qt.lighter(WinTheme.flyout, WinTheme.dark ? 1.25 : 0.97) : WinTheme.flyout
         border.width: 1
         border.color: WinTheme.cardStroke
-        scale: tile.editMode ? 1 : 0
+        scale: tile.showBadge ? 1 : 0
         Behavior on scale { NumberAnimation { duration: WinTheme.normal; easing.type: Easing.BezierSpline; easing.bezierCurve: WinTheme.decelerate } }
         FluentIcon {
             anchors.centerIn: parent
