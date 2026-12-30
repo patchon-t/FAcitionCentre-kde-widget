@@ -1,6 +1,7 @@
 /*
- * One of the bundled Fluent-style line icons (contents/icons/<glyph>.svg),
- * recoloured to `color`. With `animated`, it pops when the glyph changes.
+ * One of the bundled Fluent-style line icons (contents/icons/qs-<glyph>.svg;
+ * the prefix keeps the icon theme from substituting its own "hotspot" etc.),
+ * recoloured to `color`. With `popOnChange`, it pops when the glyph changes.
  */
 import QtQuick
 import org.kde.kirigami as Kirigami
@@ -9,14 +10,14 @@ Kirigami.Icon {
     id: icon
 
     property string glyph
-    property bool animated: false
+    property bool popOnChange: false
 
     function pop() { popAnim.restart() }
-    onGlyphChanged: if (animated) pop()
+    onGlyphChanged: if (popOnChange) pop()
 
     implicitWidth: WinTheme.iconSize
     implicitHeight: WinTheme.iconSize
-    source: glyph !== "" ? Qt.resolvedUrl("../icons/" + glyph + ".svg") : ""
+    source: glyph !== "" ? Qt.resolvedUrl("../icons/qs-" + glyph + ".svg") : ""
     isMask: true
     color: WinTheme.text
     smooth: true

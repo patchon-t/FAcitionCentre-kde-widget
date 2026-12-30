@@ -36,10 +36,10 @@ Windows 11 (WinUI / Fluent) design:
   and a draggable scroll bar in lists, wheel over the sliders; in edit mode,
   hold a tile against the top or bottom edge to carry it to another page
 
-> **Status:** written against the Plasma 6 APIs and smoke-tested with stubbed
-> KDE modules and fake CLI tools. It has **not yet been run inside a real
-> plasmashell**. Run `./check-env.sh` first and test each tile; see
-> "Testing" below.
+> **Status:** loads and runs in a real plasmashell (Plasma 6.4, X11): panel
+> icons, flyout, tile pages, Accessibility, Project and sound output pages.
+> Wi-Fi, Bluetooth, battery and brightness still need testing on real
+> hardware. Run `./check-env.sh` first and test each tile; see "Testing" below.
 
 ## Features
 

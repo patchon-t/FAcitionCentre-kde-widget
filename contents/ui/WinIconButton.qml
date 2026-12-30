@@ -44,7 +44,7 @@ Rectangle {
         anchors.centerIn: parent
         anchors.horizontalCenterOffset: area.pressed && button.interactive ? button.pressOffset : 0
         Behavior on anchors.horizontalCenterOffset { NumberAnimation { duration: WinTheme.normal; easing.type: Easing.BezierSpline; easing.bezierCurve: WinTheme.decelerate } }
-        animated: button.popOnChange
+        popOnChange: button.popOnChange
         rotation: button.iconRotation + turn + button.spinAngle
         property real turn: area.pressed && button.interactive ? button.pressRotation : 0
         Behavior on turn { NumberAnimation { duration: WinTheme.slow; easing.type: Easing.BezierSpline; easing.bezierCurve: WinTheme.decelerate } }

@@ -46,9 +46,9 @@ QtObject {
 
     // ---- controls ------------------------------------------------------------
     readonly property color control: dark ? a(white, 0.0605) : a(white, 0.7)
-    readonly property color controlHover: dark ? a(white, 0.0837) : a("#f9f9f9", 0.5)
-    readonly property color controlPressed: dark ? a(white, 0.0326) : a("#f9f9f9", 0.3)
-    readonly property color controlDisabled: dark ? a(white, 0.0419) : a("#f9f9f9", 0.3)
+    readonly property color controlHover: dark ? a(white, 0.0837) : Qt.rgba(0.976, 0.976, 0.976, 0.5)
+    readonly property color controlPressed: dark ? a(white, 0.0326) : Qt.rgba(0.976, 0.976, 0.976, 0.3)
+    readonly property color controlDisabled: dark ? a(white, 0.0419) : Qt.rgba(0.976, 0.976, 0.976, 0.3)
     readonly property color controlStroke: dark ? a(white, 0.0698) : a(black, 0.0578)
     readonly property color controlStrokeBottom: dark ? a(white, 0.0465) : a(black, 0.1622)
     readonly property color subtleHover: dark ? a(white, 0.0605) : a(black, 0.0373)

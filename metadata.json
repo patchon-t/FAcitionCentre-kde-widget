@@ -6,7 +6,7 @@
         "Description": "Windows 11 style quick settings panel: Wi-Fi, Bluetooth, airplane mode, night light, do not disturb, brightness and volume",
         "Icon": "configure",
         "Category": "System Information",
-        "Version": "1.1.0",
+        "Version": "1.1.1",
         "EnabledByDefault": true,
         "License": "GPL-3.0",
         "Website": "https://github.com/patchon-t/FAcitionCentre-kde-widget"
